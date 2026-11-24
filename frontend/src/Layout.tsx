@@ -43,7 +43,7 @@ export default function Layout() {
 
 // eslint-disable-next-line react-refresh/only-export-components
 export async function loader(): Promise<TLayoutLoaderData> {
-  await requireAuth();
+  // await requireAuth();
   const tasks = await getTasks();
   const projects = await getProjects();
   

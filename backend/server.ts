@@ -1,13 +1,62 @@
 import express from "express";
+import bcrypt from "bcrypt";
+import jwt from "jsonwebtoken";
 
 import {dbInit, getDb} from "./db/init.ts";
 import type { TTodo, TProject } from "./db/testdata.ts";
+import { randomUUID } from "node:crypto";
 const app = express();
 const port = Number(process.env.PORT) || 3000;
 
 dbInit();
 
 // api calls
+
+//TODO - Hier weiter mchen mit JWT
+
+function verifyToken(token:string) {
+    const userId = jwt.verify(token, process.env.JWT_SECRET || "default_secret");
+    console.log(userId);
+    if(userId) {
+        return true;
+    }
+    return false;
+}
+
+async function login(email: string, password: string) {
+const db = getDb();
+    let sql = "SELECT * FROM users WHERE email = ?";
+    let user = db.prepare(sql).get(email);
+    if(user) {
+        if(await bcrypt.compare(password, user.password)) {
+            console.log("Password match");
+            const JWT_SECRET = process.env.JWT_SECRET || "default_secret";
+            const token = jwt.sign({ sub: user.uuid }, JWT_SECRET, { expiresIn: "30s" });
+            return {
+                authenticated: true,
+                token: token
+            };
+        }
+    }
+}
+
+async function signUp(email: string, password: string) {
+    const db = getDb();
+    let sql = "SELECT * FROM users WHERE email = ?";
+    let user = db.prepare(sql).get(email);
+    console.log(user);
+    if(!user) {
+        const hashedPassword = await bcrypt.hash(password, 10);
+        const uuid = randomUUID();
+        sql = "INSERT INTO users (uuid, email, password) VALUES (?, ?, ?)";
+        db.prepare(sql).run(uuid, email, hashedPassword);
+        user = db.prepare("SELECT * FROM users WHERE email = ?").get(email);
+        const JWT_SECRET = process.env.JWT_SECRET || "default_secret";
+        const token = jwt.sign({ sub: user.uuid}, JWT_SECRET, {expiresIn: "1h"});
+        return token;
+    }
+}
+
 function getTodos() {
     const db = getDb();
     const todos = db.prepare("SELECT * FROM todos ORDER BY posindex").all();
@@ -21,7 +70,26 @@ export function getProjects(): TProject[] {
 
 app.use(express.json());
 
-app.get("/api/data", (_req, res) => {
+app.post("/api/signup", async (req, res) => {
+    const { email, password } = req.body;
+    console.log(email, password);
+    const token = await signUp(email, password);
+    res.json({ token });
+});
+
+app.post("/api/login", async (req, res) => {
+    const { email, password } = req.body;
+    const token = await login(email, password);
+    res.json({ token });
+});
+
+app.get("/api/data", (req, res) => {
+    const {token} = req.body;
+    
+    if(!verifyToken(token)) {
+        return res.status(401).json({ error: "Unauthorized" });
+    }
+
     getTodos();
     getProjects();
     res.json({

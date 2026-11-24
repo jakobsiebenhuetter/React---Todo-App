@@ -67,6 +67,16 @@ export function insertTodo(todo: TTodo): void {
 export function dbInit() {
 
     db.exec(
+        `CREATE TABLE IF NOT EXISTS users (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            uuid TEXT NOT NULL,
+            created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            email TEXT NOT NULL,
+            password TEXT NOT NULL
+        );`
+    );
+
+    db.exec(
         `CREATE TABLE IF NOT EXISTS todos (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             uuid TEXT NOT NULL,
