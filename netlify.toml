@@ -14,7 +14,9 @@
 
 [[redirects]]
   from = "/api/*"
-  to = "http://31.70.94.182:3000/api/:splat"
+  # alt: direkter Zugriff per HTTP auf den Strato-Server
+  # to = "http://31.70.94.182:3000/api/:splat"
+  to = "https://cups-fell-defeat-telecharger.trycloudflare.com/api/:splat"  # Cloudflare Quick Tunnel
   status = 200
   force = true
 
