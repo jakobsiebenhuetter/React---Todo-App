@@ -89,7 +89,7 @@ export async function getProjects(): Promise<TProject[]> {
 }
 
 export async function getAllTasksAndProjects() {
-    const tasksAndProjects = {
+    const tasksAndProjects: { tasks: TTask[]; projects: TProject[] } = {
         tasks: [],
         projects: []
     }
