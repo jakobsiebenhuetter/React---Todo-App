@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { Outlet, useNavigate, useNavigation } from "react-router";
-import { getTasks, getProjects } from "./util/utils";
+import { getAllTasksAndProjects } from "./util/utils";
 import Header from "./components/Header";
 import ProjectsTasksProvider from "./store/projects-tasks-context";
 import { TTask, TProject } from "./types";
@@ -44,10 +44,9 @@ export default function Layout() {
 // eslint-disable-next-line react-refresh/only-export-components
 export async function loader(): Promise<TLayoutLoaderData> {
   // await requireAuth();
-  
+
   await isAuth();
-  const tasks = await getTasks();
-  const projects = await getProjects();
+  const {tasks, projects} = await getAllTasksAndProjects();
   
   return {
     tasks,

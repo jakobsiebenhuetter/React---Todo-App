@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabaseClient';
+import { redirect } from "react-router";
 import { TProject, TTask } from "../types";
 
 const dataSource = {
@@ -85,6 +86,36 @@ export async function getProjects(): Promise<TProject[]> {
         }
         return [];
     }
+}
+
+export async function getAllTasksAndProjects() {
+    const tasksAndProjects = {
+        tasks: [],
+        projects: []
+    }
+    const response = await fetch('/api/data', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ token: localStorage.getItem("token")})
+        });
+        if (!response.ok) {
+            console.error('Error fetching tasks:', response.status);
+            throw redirect("/login");
+        }
+        const {tasks, projects} = await response.json();
+        if(tasks && projects && Array.isArray(tasks) && Array.isArray(projects)) {
+
+            tasksAndProjects.projects = projects.map((item) => ({
+                uuid: item.uuid,
+                title: item.title,
+                description: item.description,
+                createdat: new Date(item.created_at),
+            }));
+            tasksAndProjects.tasks = fillTasks(tasks);
+        }
+        return tasksAndProjects;
 }
 
 // für sqlite einbauen

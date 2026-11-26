@@ -15,6 +15,13 @@ dbInit();
 //TODO - Hier weiter mchen mit JWT
 
 function verifyToken(token:string) {
+    if (!token) {
+        return { 
+            auth: false,
+            user: null 
+        };
+    }
+
     const userId = jwt.verify(token, process.env.JWT_SECRET || "default_secret");
     console.log(userId);
     if(userId.sub) {
@@ -40,7 +47,7 @@ const db = getDb();
         if(await bcrypt.compare(password, user.password)) {
             console.log("Password match");
             const JWT_SECRET = process.env.JWT_SECRET || "default_secret";
-            const token = jwt.sign({ sub: user.uuid }, JWT_SECRET, { expiresIn: "30s" });
+            const token = jwt.sign({ sub: user.uuid }, JWT_SECRET, { expiresIn: "1h" });
             return {
                 authenticated: true,
                 token: token
@@ -71,15 +78,15 @@ async function signUp(email: string, password: string) {
     }
 }
 
-function getTodos() {
+function getTodos(userId: string) {
     const db = getDb();
-    const todos = db.prepare("SELECT * FROM todos ORDER BY posindex").all();
+    const todos = db.prepare("SELECT * FROM todos WHERE user_uuid = ?").all(userId);
     console.log(todos);
     return todos;
 }
 
-export function getProjects(): TProject[] {
-    return getDb().prepare("SELECT * FROM projects").all() as TProject[];
+export function getProjects(userid: string): TProject[] {
+    return getDb().prepare("SELECT * FROM projects WHERE user_uuid = ?").all(userid) as TProject[];
 }
 
 app.use(express.json());
@@ -102,17 +109,16 @@ app.post("/api/login", async (req, res) => {
 
 app.post("/api/data", (req, res) => {
     const {token} = req.body;
-    
-    console.log("Unauthorized access attempt with token:", token);
+
     if(!verifyToken(token).auth) {
         return res.status(401).json({ error: "Unauthorized" });
     }
 
-    getTodos();
-    getProjects();
+    const userId = verifyToken(token).user.uuid;
+
     res.json({
-        todos: getTodos(),
-        projects: getProjects()
+        tasks: getTodos(userId),
+        projects: getProjects(userId)
     });
 });
 

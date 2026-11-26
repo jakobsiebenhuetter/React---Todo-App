@@ -21,6 +21,8 @@ export async function jwtSignUp(email: string, password: string) {
     return data.token;
 }
 
+
+
 export async function jwtLogin(email: string, password: string) {
     const response = await fetch("/api/login", {
         method: "POST",
@@ -36,16 +38,28 @@ export async function jwtLogin(email: string, password: string) {
 }
 
 export async function isAuth() {
+
+    let data;
     const jwtToken = localStorage.getItem("token");
     console.log("Checking auth with token:", jwtToken);
-    const response = await fetch("/api/data", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify({ token: jwtToken })
-    });
-    const data = await response.json();
+
+        const response = await fetch("/api/data", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ token: jwtToken })
+        });
+        console.log("Response status:", response);
+
+        if(!response.ok) {
+            console.log('Unauthorized');
+            throw redirect("/login");
+        }
+
+        data = await response.json();
+  
+  
     return data;
 }
 
