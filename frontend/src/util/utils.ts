@@ -353,7 +353,8 @@ export async function saveTask(task: TTask) {
             link: task.link,
             posindex: task.posindex,
             dueDate: task.dueDate,
-            project_uuid: task.project
+            project_uuid: task.project,
+            token: localStorage.getItem("token")
         })
     });
     const result = await response.json();

@@ -123,17 +123,22 @@ app.post("/api/data", (req, res) => {
 });
 
 app.post("/api/save/Task", (req, res) => {
-    const { uuid, title, description, completed, priority, dueDate, link, posindex, project } = req.body;
+    const { uuid, title, description, completed, priority, dueDate, link, posindex, project, token } = req.body;
+
+    if(!verifyToken(token).auth) {
+        return res.status(401).json({ error: "Unauthorized" });
+    }
+    const userId = verifyToken(token).user.uuid;
     const db = getDb();
-    const result = db.prepare("INSERT INTO todos (uuid, title, description, completed, priority, due_date, link, posindex, project_uuid) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)").run(uuid, title, description, completed, priority, dueDate, link, posindex, project);
-    console.log(result);
+    console.log(userId + 99999999);
+    const result = db.prepare("INSERT INTO todos (uuid, title, description, completed, priority, due_date, link, posindex, project_uuid, user_uuid) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)").run(uuid, title, description, completed, priority, dueDate, link, posindex, project, userId);
     res.json({ success: result.changes > 0 });
 });
 
 app.post("/api/save/Project", (req, res) => {
-    const { uuid, title, description } = req.body;
+    const { uuid, title, description, userId } = req.body;
     const db = getDb();
-    const result = db.prepare("INSERT INTO projects (uuid, title, description) VALUES (?, ?, ?)").run(uuid, title, description);
+    const result = db.prepare("INSERT INTO projects (uuid, title, description, user_uuid) VALUES (?, ?, ?, ?, ?)").run(uuid, title, description, userId);
     res.json({ success: result.changes > 0 });
 });
 
