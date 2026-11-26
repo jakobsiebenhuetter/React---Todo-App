@@ -6,6 +6,9 @@ import {useContext} from 'react';
 import {ProjectsTasksContext} from './store/projects-tasks-context';
 
 /**
+ * //TODO - Auf die Umstellung von supabase auth zu einer eigenen jwt auth, wird der Token im localstorage, statt als cookie gespeichert
+ *  aufgrund dessen, dass das Frontend auf einer anderen Domain läuft, können Cookies nicht oder nur schwer verwendet werden und der Token muss im localStorage gespeichert werden.
+ *  -> Zusätzlich werden rotierende refresh Tokens verwendet, um die Authentifizierung aufrechtzuerhalten.
  * //TODO - Priorität bearbeiten und löschen in Taskdetail fehlt noch
  * //TODO - Man muss Projekte bearbeiten können
  * //TODO - Ein gscheites Icon erstellen

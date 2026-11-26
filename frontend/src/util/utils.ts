@@ -20,7 +20,13 @@ export async function getTasks(): Promise<TTask[]> {
         }
         return fillTasks(data);
     } else {
-        const response = await fetch('/api/data');
+        const response = await fetch('/api/data', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ token: localStorage.getItem("token")})
+        });
         if (!response.ok) {
             console.error('Error fetching tasks:', response.status);
             return [];
@@ -55,7 +61,13 @@ export async function getProjects(): Promise<TProject[]> {
             return [];
         }
     } else {
-        const response = await fetch('/api/data');
+        const response = await fetch('/api/data', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ token: localStorage.getItem("token")})
+        });
         if (!response.ok) {
             console.error('Error fetching projects:', response.status);
             return [];

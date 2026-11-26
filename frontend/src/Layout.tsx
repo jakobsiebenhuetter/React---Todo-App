@@ -5,7 +5,7 @@ import Header from "./components/Header";
 import ProjectsTasksProvider from "./store/projects-tasks-context";
 import { TTask, TProject } from "./types";
 import { supabase } from "./lib/supabaseClient";
-import { requireAuth } from "./util/auth";
+import { requireAuth, isAuth } from "./util/auth";
 
 export type TLayoutLoaderData = {
   tasks: TTask[];
@@ -44,6 +44,8 @@ export default function Layout() {
 // eslint-disable-next-line react-refresh/only-export-components
 export async function loader(): Promise<TLayoutLoaderData> {
   // await requireAuth();
+  
+  await isAuth();
   const tasks = await getTasks();
   const projects = await getProjects();
   

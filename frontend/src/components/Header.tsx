@@ -8,7 +8,7 @@ import {ProjectsTasksContext} from '../store/projects-tasks-context';
 import DropDown from './DropDown.tsx';
 import {DropDownItem} from './DropDown.tsx';
 import Button from './Button.tsx';
-import {getUserEmail, signOut} from '../util/auth';
+import {getUserEmail, signOut, jwtLogout} from '../util/auth';
 
 export default function Header({...props}) {
     const data = useContext(ProjectsTasksContext);
@@ -26,7 +26,8 @@ export default function Header({...props}) {
     }, []);
 
     async function logout() {
-        await signOut();
+        // await signOut();
+        await jwtLogout();
         navigate('/login');
     }
 

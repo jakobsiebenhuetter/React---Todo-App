@@ -17,10 +17,19 @@ dbInit();
 function verifyToken(token:string) {
     const userId = jwt.verify(token, process.env.JWT_SECRET || "default_secret");
     console.log(userId);
-    if(userId) {
-        return true;
+    if(userId.sub) {
+        const db = getDb();
+        const user = db.prepare("SELECT * FROM users WHERE uuid = ?").get(userId.sub);
+        console.log(user);
+        return { 
+            auth: true,
+            user: user 
+        };
     }
-    return false;
+    return { 
+            auth: false,
+            user: null 
+        };
 }
 
 async function login(email: string, password: string) {
@@ -37,6 +46,11 @@ const db = getDb();
                 token: token
             };
         }
+    } else {
+        return {
+            authenticated: false,
+            token: null
+        };
     }
 }
 
@@ -79,14 +93,18 @@ app.post("/api/signup", async (req, res) => {
 
 app.post("/api/login", async (req, res) => {
     const { email, password } = req.body;
-    const token = await login(email, password);
-    res.json({ token });
+    const data = await login(email, password);
+    res.json({ 
+        token: data.token,
+        authenticated: data.authenticated
+     });
 });
 
-app.get("/api/data", (req, res) => {
+app.post("/api/data", (req, res) => {
     const {token} = req.body;
     
-    if(!verifyToken(token)) {
+    console.log("Unauthorized access attempt with token:", token);
+    if(!verifyToken(token).auth) {
         return res.status(401).json({ error: "Unauthorized" });
     }
 
