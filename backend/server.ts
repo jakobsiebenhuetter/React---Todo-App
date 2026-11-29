@@ -12,7 +12,7 @@ dbInit();
 
 // api calls
 
-//TODO - Hier weiter mchen mit JWT
+//TODO - Hier weiter machen mit JWT
 
 function verifyToken(token:string) {
     if (!token) {
@@ -130,11 +130,11 @@ app.post("/api/save/Task", (req, res) => {
     }
     const userId = verifyToken(token).user.uuid;
     const db = getDb();
-    console.log(userId + 99999999);
     const result = db.prepare("INSERT INTO todos (uuid, title, description, completed, priority, due_date, link, posindex, project_uuid, user_uuid) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)").run(uuid, title, description, completed, priority, dueDate, link, posindex, project, userId);
     res.json({ success: result.changes > 0 });
 });
 
+//TODO - hier token abfragen und user linken
 app.post("/api/save/Project", (req, res) => {
     const { uuid, title, description, userId } = req.body;
     const db = getDb();
@@ -142,6 +142,7 @@ app.post("/api/save/Project", (req, res) => {
     res.json({ success: result.changes > 0 });
 });
 
+//TODO - hier token abfragen und user linken
 app.post("/api/delete/Task", (req, res) => {
     const { uuid } = req.body;
     const db = getDb();
@@ -149,6 +150,7 @@ app.post("/api/delete/Task", (req, res) => {
     res.json({ success: result.changes > 0 });
 })
 
+//TODO - hier token abfragen und user linken
 app.post("/api/delete/Project", (req, res) => {
     const { uuid } = req.body;
     const db = getDb();
@@ -156,6 +158,7 @@ app.post("/api/delete/Project", (req, res) => {
     res.json({ success: result.changes > 0 });
 });
 
+//TODO - hier token abfragen und user linken
 app.post("/api/update/Task", (req, res) => {
     const {uuid, title, description, completed, priority, dueDate} = req.body;
     const db = getDb();
@@ -163,6 +166,7 @@ app.post("/api/update/Task", (req, res) => {
     res.json({ success: result.changes > 0 });
 });
 
+//TODO - hier token abfragen und user linken
 app.post("/api/update/Project", (req, res) => {
     const {uuid, title, description} = req.body;
     const db = getDb();
@@ -170,6 +174,7 @@ app.post("/api/update/Project", (req, res) => {
     res.json({ success: result.changes > 0 });
 });
 
+//TODO - hier token abfragen und user linken
 app.post("/api/get/task", (req, res) => {
     const { uuid } = req.body;
     const db = getDb();
@@ -177,6 +182,7 @@ app.post("/api/get/task", (req, res) => {
     res.json({ task });
 })
 
+//TODO - hier token abfragen und user linken
 app.post("/api/get/project", (req, res) => {
     const { uuid } = req.body;
     const db = getDb();
