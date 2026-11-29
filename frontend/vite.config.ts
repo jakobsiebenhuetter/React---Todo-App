@@ -14,6 +14,14 @@ const dirname = typeof __dirname !== 'undefined' ? __dirname : path.dirname(file
 export default defineConfig({
 
   plugins: [react(), tailwindcss()],
+  server: {
+    host: true,
+    // /api-Requests an das Express-Backend weiterleiten
+    proxy: {
+      '/api': 'http://localhost:3000',
+  
+    },
+  },
   resolve: {
     alias: {
       '@': path.resolve(dirname, './src'),
