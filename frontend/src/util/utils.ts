@@ -26,7 +26,7 @@ export async function getTasks(): Promise<TTask[]> {
             headers: {
                 'Content-Type': 'application/json'
             },
-            body: JSON.stringify({ token: localStorage.getItem("token")})
+            body: JSON.stringify({ token: JSON.stringify(localStorage.getItem("token"))})
         });
         if (!response.ok) {
             console.error('Error fetching tasks:', response.status);
@@ -270,7 +270,7 @@ export async function getProjectById(uuid: string): Promise<TProject | null> {
             headers: {
                 'Content-Type': 'application/json'
             },
-            body: JSON.stringify({ uuid })
+            body: JSON.stringify({ uuid: uuid, token: localStorage.getItem("token") })
         });
         const result = await response.json();
         if (result.project) {
@@ -310,7 +310,8 @@ export async function saveProject(project: TProject): Promise<boolean> {
             body: JSON.stringify({
                 uuid: project.uuid,
                 title: project.title,
-                description: project.description
+                description: project.description,
+                token: localStorage.getItem("token")
             })
         });
         const result = await response.json();
@@ -353,7 +354,7 @@ export async function saveTask(task: TTask) {
             link: task.link,
             posindex: task.posindex,
             dueDate: task.dueDate,
-            project_uuid: task.project,
+            project: task.project,
             token: localStorage.getItem("token")
         })
     });

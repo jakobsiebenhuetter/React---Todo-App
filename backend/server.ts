@@ -109,12 +109,12 @@ app.post("/api/login", async (req, res) => {
 
 app.post("/api/data", (req, res) => {
     const {token} = req.body;
+    const {auth, user} = verifyToken(token);
+    const userId = user.uuid;
 
-    if(!verifyToken(token).auth) {
+    if(!auth) {
         return res.status(401).json({ error: "Unauthorized" });
     }
-
-    const userId = verifyToken(token).user.uuid;
 
     res.json({
         tasks: getTodos(userId),
@@ -124,69 +124,113 @@ app.post("/api/data", (req, res) => {
 
 app.post("/api/save/Task", (req, res) => {
     const { uuid, title, description, completed, priority, dueDate, link, posindex, project, token } = req.body;
+    const {auth, user} = verifyToken(token);
 
-    if(!verifyToken(token).auth) {
+    if(!auth) {
         return res.status(401).json({ error: "Unauthorized" });
     }
-    const userId = verifyToken(token).user.uuid;
+    
     const db = getDb();
-    const result = db.prepare("INSERT INTO todos (uuid, title, description, completed, priority, due_date, link, posindex, project_uuid, user_uuid) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)").run(uuid, title, description, completed, priority, dueDate, link, posindex, project, userId);
+    const result = db.prepare("INSERT INTO todos (uuid, title, description, completed, priority, due_date, link, posindex, project_uuid, user_uuid) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)").run(uuid, title, description, completed, priority, dueDate, link, posindex, project, user.uuid);
     res.json({ success: result.changes > 0 });
 });
 
 //TODO - hier token abfragen und user linken
 app.post("/api/save/Project", (req, res) => {
-    const { uuid, title, description, userId } = req.body;
+    const { uuid, title, description, token } = req.body;
+    const {auth, user} = verifyToken(token);
+    const userId = user.uuid;
+
+    if(!auth) {
+        return res.status(401).json({ error: "Unauthorized" });
+    }
+
     const db = getDb();
-    const result = db.prepare("INSERT INTO projects (uuid, title, description, user_uuid) VALUES (?, ?, ?, ?, ?)").run(uuid, title, description, userId);
+    const result = db.prepare("INSERT INTO projects (uuid, title, description, user_uuid) VALUES (?, ?, ?, ?)").run(uuid, title, description, userId);
     res.json({ success: result.changes > 0 });
 });
 
 //TODO - hier token abfragen und user linken
 app.post("/api/delete/Task", (req, res) => {
-    const { uuid } = req.body;
+    const { uuid, token } = req.body;
+    const {auth, user} = verifyToken(token);
+
+    if(!auth) {
+        return res.status(401).json({ error: "Unauthorized" });
+    }
+
     const db = getDb();
-    const result = db.prepare("DELETE FROM todos WHERE uuid = ?").run(uuid);
+    const result = db.prepare("DELETE FROM todos WHERE uuid = ? AND user_uuid = ?").run(uuid, user.uuid);
     res.json({ success: result.changes > 0 });
 })
 
 //TODO - hier token abfragen und user linken
 app.post("/api/delete/Project", (req, res) => {
-    const { uuid } = req.body;
+    const { uuid, token } = req.body;
+    const {auth, user} = verifyToken(token);
+
+    if(!auth) {
+        return res.status(401).json({ error: "Unauthorized" });
+    }
+
     const db = getDb();
-    const result = db.prepare("DELETE FROM projects WHERE uuid = ?").run(uuid);
+    const result = db.prepare("DELETE FROM projects WHERE uuid = ? AND user_uuid = ?").run(uuid, user.uuid);
     res.json({ success: result.changes > 0 });
 });
 
 //TODO - hier token abfragen und user linken
 app.post("/api/update/Task", (req, res) => {
-    const {uuid, title, description, completed, priority, dueDate} = req.body;
+    const {uuid, title, description, completed, priority, dueDate, token} = req.body;
+    const {auth, user} = verifyToken(token);
+
+    if(!auth) {
+        return res.status(401).json({ error: "Unauthorized" });
+    }
+
     const db = getDb();
-    const result = db.prepare("UPDATE todos SET title = ?, description = ?, completed = ?, priority = ?, due_date = ? WHERE uuid = ?").run(title, description, completed, priority, dueDate, uuid);
+    const result = db.prepare("UPDATE todos SET title = ?, description = ?, completed = ?, priority = ?, due_date = ? WHERE uuid = ? AND user_uuid = ?").run(title, description, completed, priority, dueDate, uuid, user.uuid);
     res.json({ success: result.changes > 0 });
 });
 
 //TODO - hier token abfragen und user linken
 app.post("/api/update/Project", (req, res) => {
-    const {uuid, title, description} = req.body;
+    const {uuid, title, description, token} = req.body;
+    const {auth, user} = verifyToken(token);
+
+    if(!auth) {
+        return res.status(401).json({ error: "Unauthorized" });
+    }
+
     const db = getDb();
-    const result = db.prepare("UPDATE projects SET title = ?, description = ? WHERE uuid = ?").run(title, description, uuid);
+    const result = db.prepare("UPDATE projects SET title = ?, description = ? WHERE uuid = ? AND user_uuid = ?").run(title, description, uuid, user.uuid);
     res.json({ success: result.changes > 0 });
 });
 
 //TODO - hier token abfragen und user linken
 app.post("/api/get/task", (req, res) => {
-    const { uuid } = req.body;
+    const { uuid, token } = req.body;
+    const {auth, user} = verifyToken(token);
+
+    if(!auth) {
+        return res.status(401).json({ error: "Unauthorized" });
+    }
+
     const db = getDb();
-    const task = db.prepare("SELECT * FROM todos WHERE uuid = ?").get(uuid);
+    const task = db.prepare("SELECT * FROM todos WHERE uuid = ? AND user_uuid = ?").get(uuid, user.uuid);
     res.json({ task });
 })
 
 //TODO - hier token abfragen und user linken
 app.post("/api/get/project", (req, res) => {
-    const { uuid } = req.body;
+    const { uuid, token } = req.body;
+    const {auth, user} = verifyToken(token);
+
+    if(!auth) {
+        return res.status(401).json({ error: "Unauthorized" });
+    }
+
     const db = getDb();
-    const project = db.prepare("SELECT * FROM projects WHERE uuid = ?").get(uuid);
+    const project = db.prepare("SELECT * FROM projects WHERE uuid = ? AND user_uuid = ?").get(uuid, user.uuid);
     res.json({ project });
 });
 
