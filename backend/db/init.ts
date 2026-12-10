@@ -98,7 +98,7 @@ export function dbInit() {
         `CREATE TABLE IF NOT EXISTS projects (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             uuid TEXT NOT NULL,
-            created_at DATETIME NOT NULL,
+            created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
             title TEXT NOT NULL,
             description TEXT,
             user_uuid TEXT
