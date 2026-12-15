@@ -3,6 +3,8 @@ import { mkdirSync, existsSync } from "node:fs";
 import { testTodos, testProjects, type TTodo, type TProject } from "./testdata.ts";
 // helper functions
 
+const DB_PATH = "./data/database.db";
+
 function checkDataDir() {
     if(!existsSync("./data")) {
         createDataDir();
@@ -14,7 +16,7 @@ function createDataDir() {
 }
 
 checkDataDir();
-const db = new Database("./data/database.db");
+const db = new Database(DB_PATH);
 
 
 export function getDb() {

@@ -3,10 +3,11 @@ import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 
 import {dbInit, getDb} from "./db/init.ts";
-import type { TTodo, TProject } from "./db/testdata.ts";
+import type { TProject } from "./db/testdata.ts";
 import { randomUUID } from "node:crypto";
 const app = express();
 const port = Number(process.env.PORT) || 3000;
+
 
 dbInit();
 
@@ -14,7 +15,8 @@ dbInit();
 
 //TODO - Hier weiter machen mit JWT
 
-function verifyToken(token:string) {
+function verifyToken(token: string) {
+    
     if (!token) {
         return { 
             auth: false,
@@ -135,7 +137,6 @@ app.post("/api/save/Task", (req, res) => {
     res.json({ success: result.changes > 0 });
 });
 
-//TODO - hier token abfragen und user linken
 app.post("/api/save/Project", (req, res) => {
     const { uuid, title, description, token } = req.body;
     const {auth, user} = verifyToken(token);
@@ -150,7 +151,6 @@ app.post("/api/save/Project", (req, res) => {
     res.json({ success: result.changes > 0 });
 });
 
-//TODO - hier token abfragen und user linken
 app.post("/api/delete/Task", (req, res) => {
     const { uuid, token } = req.body;
     const {auth, user} = verifyToken(token);
@@ -164,7 +164,6 @@ app.post("/api/delete/Task", (req, res) => {
     res.json({ success: result.changes > 0 });
 })
 
-//TODO - hier token abfragen und user linken
 app.post("/api/delete/Project", (req, res) => {
     const { uuid, token } = req.body;
     const {auth, user} = verifyToken(token);
@@ -178,7 +177,6 @@ app.post("/api/delete/Project", (req, res) => {
     res.json({ success: result.changes > 0 });
 });
 
-//TODO - hier token abfragen und user linken
 app.post("/api/update/Task", (req, res) => {
     const {uuid, title, description, completed, priority, dueDate, token} = req.body;
     const {auth, user} = verifyToken(token);
@@ -192,7 +190,6 @@ app.post("/api/update/Task", (req, res) => {
     res.json({ success: result.changes > 0 });
 });
 
-//TODO - hier token abfragen und user linken
 app.post("/api/update/Project", (req, res) => {
     const {uuid, title, description, token} = req.body;
     const {auth, user} = verifyToken(token);
@@ -206,7 +203,6 @@ app.post("/api/update/Project", (req, res) => {
     res.json({ success: result.changes > 0 });
 });
 
-//TODO - hier token abfragen und user linken
 app.post("/api/get/task", (req, res) => {
     const { uuid, token } = req.body;
     const {auth, user} = verifyToken(token);
@@ -220,7 +216,7 @@ app.post("/api/get/task", (req, res) => {
     res.json({ task });
 })
 
-//TODO - hier token abfragen und user linken
+//TODO - JOIN einbauen
 app.post("/api/get/project", (req, res) => {
     const { uuid, token } = req.body;
     const {auth, user} = verifyToken(token);
