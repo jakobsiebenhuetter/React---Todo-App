@@ -133,7 +133,7 @@ export async function deleteTaskinSupabase(uuid: string) {
             headers: {
                 'Content-Type': 'application/json'
             },
-            body: JSON.stringify({ uuid })
+            body: JSON.stringify({ uuid: uuid, token: localStorage.getItem("token") })
         });
         if (!response.ok) {
             console.error('Error deleting task:', response.status);
@@ -164,7 +164,7 @@ export async function deleteProjectinSupabase(uuid: string): Promise<void> {
             headers: {
                 'Content-Type': 'application/json'
             },
-            body: JSON.stringify({ uuid })
+            body: JSON.stringify({ uuid: uuid, token: localStorage.getItem("token") })
         });
         if (!response.ok) {
             console.error('Error deleting project:', response.status);
@@ -202,7 +202,8 @@ export async function update(task: TTask) {
                 description: task.description,
                 completed: +task.completed,
                 priority: task.priority,
-                dueDate: task.dueDate
+                dueDate: task.dueDate,
+                token: localStorage.getItem("token")
             }
             )
         });
@@ -390,7 +391,7 @@ export async function getTaskById(uuid: string): Promise<TTask | null> {
         headers: {
             'Content-Type': 'application/json'
         },
-        body: JSON.stringify({ uuid })
+        body: JSON.stringify({ uuid: uuid, token: localStorage.getItem("token") })
     });
     const result = await response.json();
     if (result.task) {
