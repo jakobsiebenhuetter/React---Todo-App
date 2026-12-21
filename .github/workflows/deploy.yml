@@ -10,7 +10,7 @@ jobs:
         uses: appleboy/ssh-action@v1.2.0
         with:
           host: ${{ secrets.STRATO_HOST }}
-          username: ${{ secrets.STRATO_USER }}
+          username: ${{ secrets.STRATO_ROOT }}
           key: ${{ secrets.STRATO_SSH_KEY }}
           script: |
             cd /root/todo-app
