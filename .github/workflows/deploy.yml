@@ -1,0 +1,23 @@
+name: Repo auf Strato klonen
+on:
+  push:
+    branches: [main]
+jobs:
+  clone-on-server:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Per SSH verbinden, Repo löschen und klonen
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.STRATO_HOST }}
+          username: ${{ secrets.STRATO_USER }}
+          key: ${{ secrets.STRATO_SSH_KEY }}
+          script: |
+            cd /root/todo-app
+            rm -r React---Todo-App
+            git clone https://github.com/jakobsiebenhuetter/React---Todo-App.git
+            cd React---Todo-App/backend
+            docker build . -t todo-app-server
+            docker stop server-todo || true
+            docker run -d --rm --name server-todo -p 3000:3000 -v /root/todo-app/data:/app/data  todo-app-server
+

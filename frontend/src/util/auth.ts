@@ -37,6 +37,7 @@ export async function jwtLogin(email: string, password: string) {
     return data.token;
 }
 
+//TODO - Auth Fixen
 export async function isAuth() {
 
     let data;
