@@ -27,11 +27,6 @@ Das Backend liest `JWT_SECRET` und optional `PORT` aus der Umgebung. Die Datenba
 
 ## Backend mit Docker
 
-```bash
-cd backend
-docker compose up -d --build
-```
-
 Die Datenbank liegt im Named Volume `data` (gemountet auf `/app/data`) und bleibt bei Rebuilds erhalten.
 
 ## Deployment
