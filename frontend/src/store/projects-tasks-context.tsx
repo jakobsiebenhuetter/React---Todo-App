@@ -93,7 +93,6 @@ function ProjectsTasksProvider({ children }: { children: React.ReactNode }) {
   function addTask(newTask: TTask) {
     setTasks((prevTaskItems) => {
       const allTasks = [newTask, ...prevTaskItems];
-      console.log(newTask);
       saveTask(newTask);
       return [...allTasks];
     });

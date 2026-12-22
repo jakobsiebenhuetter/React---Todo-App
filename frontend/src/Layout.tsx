@@ -1,11 +1,10 @@
-import { useEffect } from "react";
-import { Outlet, useNavigate, useNavigation } from "react-router";
+import { Outlet, useNavigation } from "react-router";
 import { getAllTasksAndProjects } from "./util/utils";
 import Header from "./components/Header";
 import ProjectsTasksProvider from "./store/projects-tasks-context";
 import { TTask, TProject } from "./types";
-import { supabase } from "./lib/supabaseClient";
-import { requireAuth, isAuth } from "./util/auth";
+
+import { isAuth } from "./util/auth";
 
 export type TLayoutLoaderData = {
   tasks: TTask[];

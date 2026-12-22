@@ -3,7 +3,7 @@ import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 
 import {dbInit, getDb} from "./db/init.ts";
-import type { TProject } from "./db/testdata.ts";
+import type {TProject } from "./db/testdata.ts";
 import { randomUUID } from "node:crypto";
 const app = express();
 const port = Number(process.env.PORT) || 3000;
@@ -227,6 +227,8 @@ app.post("/api/get/project", (req, res) => {
 
     const db = getDb();
     const project = db.prepare("SELECT * FROM projects WHERE uuid = ? AND user_uuid = ?").get(uuid, user.uuid);
+    // const project = db.prepare("SELECT * FROM projects JOIN todos ON projects.uuid = todos.project_uuid WHERE projects.uuid = ? AND projects.user_uuid = ?").get(uuid, user.uuid);
+
     res.json({ project });
 });
 
