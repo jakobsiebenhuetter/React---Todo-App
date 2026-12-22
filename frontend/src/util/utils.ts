@@ -167,6 +167,24 @@ export function fillTasks(arr): TTask[] {
 
 // für sqlite einbauen
 
+// Speichert die Reihenfolge einer Liste: der Index im Array wird zum posindex
+export async function savePositions(tasks: TTask[]): Promise<boolean> {
+    const response = await fetch('/api/update/positions', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            positions: tasks.map((task, index) => ({ uuid: task.uuid, posindex: index })),
+            token: localStorage.getItem("token")
+        })
+    });
+    if (!response.ok) {
+        console.error('Error saving positions:', response.status);
+    }
+    return response.ok;
+}
+
 export async function getProjectById(uuid: string): Promise<TProject | null> {
         const response = await fetch('/api/get/project', {
             method: 'POST',

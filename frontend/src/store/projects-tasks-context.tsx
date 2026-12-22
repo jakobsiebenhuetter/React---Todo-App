@@ -1,7 +1,7 @@
 import { TTask, TPriority, TProject, TLayoutLoaderData } from "@/types";
 import {createContext} from "react";
 import {useLoaderData, useNavigate, useRevalidator} from "react-router";
-import {saveTask, deleteTaskById, deleteProjectById, update, saveProject} from '@/util/utils';
+import {saveTask, deleteTaskById, deleteProjectById, update, saveProject, savePositions} from '@/util/utils';
 
 // Der Context haelt keine Serverdaten mehr. tasks und projects kommen aus dem
 // Layout-Loader (useRouteLoaderData("root")). Hier liegen nur die Mutationen:
@@ -10,6 +10,7 @@ interface IProjectsTasksContext {
   saveNewProject: (newProject: TProject) => Promise<void>;
   addTask: (task: TTask) => Promise<void>;
   updateTaskDetails: (task: TTask) => Promise<void>;
+  reorderTasks: (tasks: TTask[]) => Promise<void>;
   deleteTask: (uuid: string) => Promise<void>;
   deleteProjects: (projectId: string) => Promise<void>;
   updateTaskText: (uuid: string, text: string) => Promise<void>;
@@ -21,6 +22,7 @@ const ProjectsTasksContext = createContext<IProjectsTasksContext>({
     saveNewProject: async () => {},
     addTask: async () => {},
     updateTaskDetails: async () => {},
+    reorderTasks: async () => {},
     deleteTask: async () => {},
     deleteProjects: async () => {},
     updateTaskText: async () => {},
@@ -53,6 +55,12 @@ function ProjectsTasksProvider({ children }: { children: React.ReactNode }) {
     // Erst wegnavigieren, dann neu laden: sonst laedt der Loader der
     // Projektseite das gerade geloeschte Projekt nach.
     await navigate('/');
+    await revalidator.revalidate();
+  }
+
+  // tasks in der neuen Reihenfolge einer Liste (nach Drag & Drop)
+  async function reorderTasks(orderedTasks: TTask[]) {
+    await savePositions(orderedTasks);
     await revalidator.revalidate();
   }
 
@@ -93,6 +101,7 @@ function ProjectsTasksProvider({ children }: { children: React.ReactNode }) {
       saveNewProject: saveNewProject,
       addTask: addTask,
       updateTaskDetails: updateTaskDetails,
+      reorderTasks: reorderTasks,
       deleteTask: deleteTask,
       deleteProjects: deleteProjects,
       updateTaskText: updateTaskText,

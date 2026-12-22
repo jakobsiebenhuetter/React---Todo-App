@@ -82,7 +82,7 @@ async function signUp(email: string, password: string) {
 
 function getTodos(userId: string) {
     const db = getDb();
-    const todos = db.prepare("SELECT * FROM todos WHERE user_uuid = ? ORDER BY id DESC").all(userId);
+    const todos = db.prepare("SELECT * FROM todos WHERE user_uuid = ? ORDER BY posindex ASC, id DESC").all(userId);
     console.log(todos);
     return todos;
 }
@@ -190,6 +190,28 @@ app.post("/api/update/Task", (req, res) => {
     res.json({ success: result.changes > 0 });
 });
 
+// Speichert die Reihenfolge einer Liste nach Drag & Drop.
+// positions: [{ uuid, posindex }]
+app.post("/api/update/positions", (req, res) => {
+    const { positions, token } = req.body;
+    const {auth, user} = verifyToken(token);
+
+    if(!auth) {
+        return res.status(401).json({ error: "Unauthorized" });
+    }
+
+    if(!Array.isArray(positions)) {
+        return res.status(400).json({ error: "positions must be an array" });
+    }
+
+    const db = getDb();
+    const stmt = db.prepare("UPDATE todos SET posindex = ? WHERE uuid = ? AND user_uuid = ?");
+    for (const item of positions) {
+        stmt.run(item.posindex, item.uuid, user.uuid);
+    }
+    res.json({ success: true });
+});
+
 app.post("/api/update/Project", (req, res) => {
     const {uuid, title, description, token} = req.body;
     const {auth, user} = verifyToken(token);
@@ -232,7 +254,7 @@ app.post("/api/get/project", (req, res) => {
         return res.status(404).json({ error: "Project not found" });
     }
 
-    const todos = db.prepare("SELECT * FROM todos WHERE project_uuid = ? ORDER BY id DESC").all(uuid);
+    const todos = db.prepare("SELECT * FROM todos WHERE project_uuid = ? ORDER BY posindex ASC, id DESC").all(uuid);
 
     res.json({ project: { ...project, todos } });
 });
