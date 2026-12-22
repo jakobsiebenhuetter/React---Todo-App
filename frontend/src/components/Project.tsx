@@ -3,7 +3,6 @@ import AddTask from './AddTask';
 import TaskList from './TaskList';
 import ConfirmModal from './ConfirmModal';
 import { useContext, useState } from 'react';
-import { useNavigate } from 'react-router';
 import {ProjectsTasksContext} from '../store/projects-tasks-context';
 import { TTask,  TProject } from '../types';
 import Title from './title/Title';
@@ -13,18 +12,18 @@ interface ProjectProps {
 }
 export default function Project({project}: ProjectProps) {
     const ctx = useContext(ProjectsTasksContext);
-    const navigate = useNavigate();
     const [showConfirmDelete, setShowConfirmDelete] = useState(false);
 
-    const projectTasks: TTask[] = ctx.tasks.filter(task => task.project === project.uuid);
+    // Kommen aus dem Loader der Projektseite (/api/get/project)
+    const projectTasks: TTask[] = project.todos ?? [];
     const activeTasks = projectTasks.filter(task => !task.completed);
     const completedCount = projectTasks.length - activeTasks.length;
 
     async function handleDeleteProject() {
         setShowConfirmDelete(false);
         try {
+            // navigiert nach dem Loeschen selbst auf '/'
             await ctx.deleteProjects(project.uuid);
-            navigate('/');
         } catch (error) {
             console.error('Error deleting project:', error);
         }

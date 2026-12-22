@@ -2,14 +2,9 @@ import { Outlet, useNavigation } from "react-router";
 import { getAllTasksAndProjects } from "./util/utils";
 import Header from "./components/Header";
 import ProjectsTasksProvider from "./store/projects-tasks-context";
-import { TTask, TProject } from "./types";
+import type { TLayoutLoaderData } from "./types";
 
 import { isAuth } from "./util/auth";
-
-export type TLayoutLoaderData = {
-  tasks: TTask[];
-  projects: TProject[];
-}
 
 export default function Layout() {
   const navigation = useNavigation();

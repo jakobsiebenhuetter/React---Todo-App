@@ -82,7 +82,7 @@ async function signUp(email: string, password: string) {
 
 function getTodos(userId: string) {
     const db = getDb();
-    const todos = db.prepare("SELECT * FROM todos WHERE user_uuid = ?").all(userId);
+    const todos = db.prepare("SELECT * FROM todos WHERE user_uuid = ? ORDER BY id DESC").all(userId);
     console.log(todos);
     return todos;
 }
@@ -216,7 +216,6 @@ app.post("/api/get/task", (req, res) => {
     res.json({ task });
 })
 
-//TODO - JOIN einbauen
 app.post("/api/get/project", (req, res) => {
     const { uuid, token } = req.body;
     const {auth, user} = verifyToken(token);
@@ -226,10 +225,16 @@ app.post("/api/get/project", (req, res) => {
     }
 
     const db = getDb();
+   
     const project = db.prepare("SELECT * FROM projects WHERE uuid = ? AND user_uuid = ?").get(uuid, user.uuid);
-    // const project = db.prepare("SELECT * FROM projects JOIN todos ON projects.uuid = todos.project_uuid WHERE projects.uuid = ? AND projects.user_uuid = ?").get(uuid, user.uuid);
 
-    res.json({ project });
+    if(!project) {
+        return res.status(404).json({ error: "Project not found" });
+    }
+
+    const todos = db.prepare("SELECT * FROM todos WHERE project_uuid = ? ORDER BY id DESC").all(uuid);
+
+    res.json({ project: { ...project, todos } });
 });
 
 app.listen(port, () => {

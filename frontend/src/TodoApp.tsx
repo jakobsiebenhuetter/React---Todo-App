@@ -3,6 +3,8 @@ import AddTask from "./components/AddTask.tsx";
 import TaskList from "./components/TaskList.tsx";
 import Title from './components/title/Title.tsx';
 import {useContext} from 'react';
+import {useRouteLoaderData} from 'react-router';
+import type {TLayoutLoaderData} from './types';
 import {ProjectsTasksContext} from './store/projects-tasks-context';
 
 /**
@@ -24,7 +26,8 @@ import {ProjectsTasksContext} from './store/projects-tasks-context';
 
 export default function TodoApp() {
   const data = useContext(ProjectsTasksContext);
-  const activeTasks = data?.tasks?.filter(task => !task.completed) || [];
+  const { tasks } = useRouteLoaderData("root") as TLayoutLoaderData;
+  const activeTasks = tasks.filter(task => !task.completed);
 
   return (
     <>

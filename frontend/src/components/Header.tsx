@@ -1,17 +1,17 @@
 import './Header.css';
 import {NavLink} from "react-router";
 
-import {useContext, useEffect, useState} from 'react';
-import {useNavigate} from 'react-router';
+import {useEffect, useState} from 'react';
+import {useNavigate, useRouteLoaderData} from 'react-router';
 
-import {ProjectsTasksContext} from '../store/projects-tasks-context';
+import type {TLayoutLoaderData} from '../types';
 import DropDown from './DropDown.tsx';
 import {DropDownItem} from './DropDown.tsx';
 import Button from './Button.tsx';
 import {getUserEmail, signOut, jwtLogout} from '../util/auth';
 
 export default function Header({...props}) {
-    const data = useContext(ProjectsTasksContext);
+    const data = useRouteLoaderData("root") as TLayoutLoaderData;
     const navigate = useNavigate();
     const [email, setEmail] = useState<string>();
 
@@ -46,9 +46,9 @@ export default function Header({...props}) {
         handleClick: goToNewProject
     });
 
-    dropDownItems.push(...data.fillProjects().map(project => ({
+    dropDownItems.push(...data.projects.map(project => ({
         id: project.uuid,
-        text: project.text,
+        text: project.title,
         handleClick: () => goToProject(project.uuid)
     })));
 

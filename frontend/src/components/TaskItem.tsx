@@ -14,11 +14,11 @@ import DropDown from "./DropDown.tsx";
 
 interface TaskItemProps {
   task: TTask;
+  onEdit: () => void;
 }
 
-export default function TaskItem({task}: TaskItemProps) {
+export default function TaskItem({task, onEdit}: TaskItemProps) {
   const [showConfirmModal, setShowConfirmModal] = useState(false);
-  const [checked, setChecked] = useState(task.completed);
 
   const data = useContext(ProjectsTasksContext);
   
@@ -65,13 +65,6 @@ export default function TaskItem({task}: TaskItemProps) {
   }
 }
 
-  function handleCheckBox(checked) {
-    setTimeout(() => {
-      data.completeTask(task.uuid);
-    }, 500);
-    setChecked(checked);
-  }
-
   return (
 
     <Link to={`/todo/${task.uuid}`} id="task-item">
@@ -113,7 +106,7 @@ export default function TaskItem({task}: TaskItemProps) {
         <div className="flex w-full justify-end gap-x-12">
 
         <div className="task-item-header">
-          <input type="checkbox" className="h-5 w-5 accent-emerald-500 cursor-pointer" checked={checked} onChange={(e) => handleCheckBox(e.target.checked)} onClick={(e) => {e.stopPropagation()}}/>
+          <input type="checkbox" className="h-5 w-5 accent-emerald-500 cursor-pointer" checked={task.completed} onChange={() => data.completeTask(task.uuid)} onClick={(e) => {e.stopPropagation()}}/>
         </div>
 
         <DropDown items={priorityItems}>
@@ -137,7 +130,7 @@ export default function TaskItem({task}: TaskItemProps) {
           }
 
           <Button variant="primary" animation="scale" className="min-h-10 px-2 sm:px-3 py-2 text-xs sm:text-sm rounded-md font-bold shadow-sm"
-          onClick={() => data.updateTask(task.uuid)}>
+          onClick={onEdit}>
             Update
           </Button>
 

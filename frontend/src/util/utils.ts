@@ -2,25 +2,8 @@ import { supabase } from '../lib/supabaseClient';
 import { redirect } from "react-router";
 import { TProject, TTask } from "../types";
 
-const dataSource = {
-    sqlite: 'sqlite',
-    supabase: 'supabase'
-}
-
-const DATA_SOURCE = dataSource.sqlite;
-
-const isSqlite = DATA_SOURCE === 'sqlite';
 
 export async function getTasks(): Promise<TTask[]> {
-    if (!isSqlite) {
-
-        const { data, error } = await supabase.from('Tasks').select('*').order('posindex', { ascending: true });
-        if (error) {
-            console.error('Error fetching tasks:', error);
-            return [];
-        }
-        return fillTasks(data);
-    } else {
         const response = await fetch('/api/data', {
             method: 'POST',
             headers: {
@@ -38,30 +21,12 @@ export async function getTasks(): Promise<TTask[]> {
             return fillTasks(data.todos);
         }
         return [];
-    }
+    
 }
 
 
 export async function getProjects(): Promise<TProject[]> {
-    if (DATA_SOURCE === 'supabase') {
-
-        const { data, error } = await supabase.from('projects').select('*');
-        if (error) {
-            console.error('Error fetching projects:', error);
-            return [];
-        } else {
-            if (data) {
-                const projects: TProject[] = data.map((item) => ({
-                    uuid: item.uuid,
-                    title: item.title,
-                    description: item.description,
-                    createdat: new Date(item.created_at),
-                }));
-                return projects;
-            }
-            return [];
-        }
-    } else {
+  
         const response = await fetch('/api/data', {
             method: 'POST',
             headers: {
@@ -85,7 +50,7 @@ export async function getProjects(): Promise<TProject[]> {
             }));
         }
         return [];
-    }
+    
 }
 
 export async function getAllTasksAndProjects() {
@@ -120,24 +85,15 @@ export async function getAllTasksAndProjects() {
 
 // für sqlite einbauen
 export async function deleteTaskinSupabase(uuid: string) {
-    if (!isSqlite) {
-        const { data, error } = await supabase.from('Tasks').delete().eq('uuid', uuid);
-        if (error) {
-            console.error('Error deleting task:', error);
-        } else {
-            console.log('Task deleted successfully:', data);
-        }
-    } else {
-        const response = await fetch('/api/delete/Task', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ uuid: uuid, token: localStorage.getItem("token") })
-        });
-        if (!response.ok) {
-            console.error('Error deleting task:', response.status);
-        }
+    const response = await fetch('/api/delete/Task', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ uuid: uuid, token: localStorage.getItem("token") })
+    });
+    if (!response.ok) {
+        console.error('Error deleting task:', response.status);
     }
 }
 
@@ -150,15 +106,6 @@ export async function deleteProjectinSupabase(uuid: string): Promise<void> {
     // if (SIMULATE_DELETE_ERROR) {
     //     throw new Error('Simulated delete error');
     // }
-
-    if (!isSqlite) {
-
-        const { error: tasksError } = await supabase.from('Tasks').delete().eq('project_id', uuid);
-        if (tasksError) throw tasksError;
-
-        const { error } = await supabase.from('projects').delete().eq('uuid', uuid);
-        if (error) throw error;
-    } else {
         const response = await fetch('/api/delete/Project', {
             method: 'POST',
             headers: {
@@ -169,28 +116,12 @@ export async function deleteProjectinSupabase(uuid: string): Promise<void> {
         if (!response.ok) {
             console.error('Error deleting project:', response.status);
         }
-    }
 }
 
 // für sqlite einbauen
 
 export async function update(task: TTask) {
-    if (!isSqlite) {
 
-        console.log("Updating task:", task);
-        const { data, error } = await supabase.from('Tasks').update({
-            title: task.title,
-            description: task.description,
-            completed: task.completed,
-            priority: task.priority,
-            due_date: task.dueDate
-        }).eq('uuid', task.uuid);
-        if (error) {
-            console.error('Error updating task:', error);
-        } else {
-            console.log('Task updated successfully:', data);
-        }
-    } else {
         const response = await fetch('/api/update/Task', {
             method: 'POST',
             headers: {
@@ -210,7 +141,6 @@ export async function update(task: TTask) {
         if (!response.ok) {
             console.error('Error updating task:', response.status);
         }
-    }
 }
 
 export function fillTasks(arr): TTask[] {
@@ -247,25 +177,6 @@ export async function savePositions(tasks: TTask[]) {
 // für sqlite einbauen
 
 export async function getProjectById(uuid: string): Promise<TProject | null> {
-    if(!isSqlite) {
-
-        const { data, error } = await supabase.from('projects').select('*').eq('uuid', uuid).single();
-        if (error) {
-            console.error('Error fetching project by id:', error);
-        return null;
-    } else {
-        if (data) {
-            const project: TProject = {
-                uuid: data.uuid,
-                title: data.title,
-                description: data.description,
-                createdat: new Date(data.created_at),
-            };
-            return project;
-        }
-        return null;
-    }
-    } else {
         const response = await fetch('/api/get/project', {
             method: 'POST',
             headers: {
@@ -274,35 +185,23 @@ export async function getProjectById(uuid: string): Promise<TProject | null> {
             body: JSON.stringify({ uuid: uuid, token: localStorage.getItem("token") })
         });
         const result = await response.json();
+        console.log(result);
         if (result.project) {
             const project: TProject = {
                 uuid: result.project.uuid,
                 title: result.project.title,
                 description: result.project.description,
                 createdat: new Date(result.project.created_at),
+                todos: fillTasks(result.project.todos ?? []),
             };
             return project;
         }
         return null;
-    }
+    
 }
-// für sqlite einbauen
 
 export async function saveProject(project: TProject): Promise<boolean> {
-    if(!isSqlite) {
-
-        const { data, error } = await supabase.from('projects').insert({
-            uuid: project.uuid,
-            title: project.title,
-            description: project.description,
-        });
-        if (error) {
-            return false;
-        } else {
-            console.log('Project saved successfully:', data);
-            return true;
-        }
-    } else {
+   
         const response = await fetch('/api/save/Project', {
             method: 'POST',
             headers: {
@@ -317,30 +216,11 @@ export async function saveProject(project: TProject): Promise<boolean> {
         });
         const result = await response.json();
         return result.success;
-    }
+    
 }
-// für sqlite einbauen
 
 export async function saveTask(task: TTask) {
-    if(!isSqlite) {
-
-        const { data, error } = await supabase.from('Tasks').insert({
-            uuid: task.uuid,
-            title: task.title,
-        description: task.description,
-        completed: task.completed,
-        priority: task.priority,
-        link: task.link,
-        posindex: task.posindex,
-        due_date: task.dueDate,
-        project_id: task.project,
-    });
-    if (error) {
-        console.error('Error saving task:', error);
-    } else {
-        console.log('Task saved successfully:', data);
-    }
-} else {
+   
     const response = await fetch('/api/save/Task', {
         method: 'POST',
         headers: {
@@ -364,28 +244,10 @@ export async function saveTask(task: TTask) {
         console.error('Error saving task via API');
     }
 }
-}
 
-// für sqlite einbauen
 
 export async function getTaskById(uuid: string): Promise<TTask | null> {
-    if(!isSqlite) {
-
-        const { data, error } = await supabase.from('Tasks').select('*').eq('uuid', uuid).single();
-        console.log(data)
-    console.log(error)
-    let filledTask: TTask[];
-    if (error) {
-        return null;
-
-    } else {
-        if (data) {
-            filledTask = fillTasks([data]);
-            return filledTask[0];
-        }
-        return null;
-    }
-} else {
+  
     const response = await fetch(`/api/get/task`, {
         method: 'POST',
         headers: {
@@ -399,7 +261,7 @@ export async function getTaskById(uuid: string): Promise<TTask | null> {
         return filledTask[0];
     }
     return null;
-}
+
 }
 
 export function sortTasksByCompleted(tasks: TTask[]): TTask[] {

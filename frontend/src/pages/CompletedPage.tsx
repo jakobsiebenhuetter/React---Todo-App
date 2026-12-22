@@ -1,5 +1,7 @@
 
 import {useContext, useState} from 'react';
+import {useRouteLoaderData} from 'react-router';
+import type {TLayoutLoaderData} from '../types';
 import {ProjectsTasksContext} from "../store/projects-tasks-context.tsx";
 import TaskList from '@/components/TaskList';
 import Button from '@/components/Button.tsx';
@@ -11,7 +13,8 @@ export default function CompletedPage() {
 
   const [showConfirmModal, setShowConfirmModal] = useState(false);
 
-  const completedTasks = datactx.tasks.filter(task => task.completed);
+  const { tasks } = useRouteLoaderData("root") as TLayoutLoaderData;
+  const completedTasks = tasks.filter(task => task.completed);
 
   async function deleteAllCompletedTasks() {
     for(const task of completedTasks) {

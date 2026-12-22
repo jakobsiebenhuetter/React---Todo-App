@@ -26,11 +26,12 @@ const router = createBrowserRouter([
     loader: redirectIfAuthenticated,
     action: registerAction,
   },
-  { path: "/", 
+  { path: "/",
+    // id fuer useRouteLoaderData("root"): tasks und projects kommen nur noch aus diesem Loader
+    id: "root",
     element: <Layout />,
     errorElement: <ErrorPage />,
     loader: fetchTasks,
-    shouldRevalidate: () => false,
     children: [
         { 
             path: "",

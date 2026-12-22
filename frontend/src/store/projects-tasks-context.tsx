@@ -1,253 +1,103 @@
-import { TTask, TPriority, TSortBy, TProject } from "@/types";
+import { TTask, TPriority, TProject, TLayoutLoaderData } from "@/types";
 import {createContext} from "react";
-import {useLoaderData} from "react-router";
-import {useState} from "react";
-import {saveTask, sortByDate, deleteTaskinSupabase, deleteProjectinSupabase, update, savePositions, saveProject} from '@/util/utils';
-import {TLayoutLoaderData} from "../Layout";
+import {useLoaderData, useNavigate, useRevalidator} from "react-router";
+import {saveTask, deleteTaskinSupabase, deleteProjectinSupabase, update, saveProject} from '@/util/utils';
 
+// Der Context haelt keine Serverdaten mehr. tasks und projects kommen aus dem
+// Layout-Loader (useRouteLoaderData("root")). Hier liegen nur die Mutationen:
+// erst auf dem Server speichern, dann die Loader neu laden (kein Optimistic UI).
 interface IProjectsTasksContext {
-  tasks: TTask[];
-  toggleNewProject: () => void;
-  fillProjects: () => {uuid: string, text: string}[];
-  saveNewProject: (newProject: TProject) => void;
-  getTasksFromProject: (projectId: string) => TTask[];
-  setTasks: (tasks: TTask[]) => void;
-  addTask: (task: TTask) => void;
-  updateTaskDetails: (task: TTask) => void;
-  updateTask: (uuid: string) => void;
-  handleReorder: () => void;
-  deleteTask: (uuid: string) => void;
-  deleteProjects: (projectId: string) => void;
-  updateTaskText: (uuid: string, text: string) => void;
-  completeTask: (uuid: string) => void;
-  cancel: (uuid: string) => void;
-  addPriority: (e: React.MouseEvent, uuid: string, priority: TPriority) => void;
-  sortTasks: (sortBy: TSortBy) => void;
-  haveTasks: () => boolean;
+  saveNewProject: (newProject: TProject) => Promise<void>;
+  addTask: (task: TTask) => Promise<void>;
+  updateTaskDetails: (task: TTask) => Promise<void>;
+  deleteTask: (uuid: string) => Promise<void>;
+  deleteProjects: (projectId: string) => Promise<void>;
+  updateTaskText: (uuid: string, text: string) => Promise<void>;
+  completeTask: (uuid: string) => Promise<void>;
+  addPriority: (e: React.MouseEvent, uuid: string, priority: TPriority) => Promise<void>;
 }
 
 const ProjectsTasksContext = createContext<IProjectsTasksContext>({
-    tasks: [] as TTask[],
-    toggleNewProject: () => {},
-    fillProjects: () => [],
-    saveNewProject: (newProject: TProject) => {},
-    getTasksFromProject: (projectId: string) => [],
-    setTasks: (tasks: TTask[]) => {},
-    addTask: (task: TTask) => {},
-    updateTaskDetails: (task: TTask) => {},
-    updateTask: (uuid: string) => {},
-    handleReorder: () => {},
-    deleteTask: (uuid: string) => {},
-    deleteProjects: (projectId: string) => {},
-    updateTaskText: (uuid: string, text: string) => {},
-    completeTask: (uuid: string) => {},
-    cancel: (uuid: string) => {},
-    addPriority: (e: React.MouseEvent, uuid: string, priority: TPriority) => {},
-    sortTasks: (sortBy: TSortBy) => {},
-    haveTasks: () => false,
+    saveNewProject: async () => {},
+    addTask: async () => {},
+    updateTaskDetails: async () => {},
+    deleteTask: async () => {},
+    deleteProjects: async () => {},
+    updateTaskText: async () => {},
+    completeTask: async () => {},
+    addPriority: async () => {},
 });
 
 function ProjectsTasksProvider({ children }: { children: React.ReactNode }) {
+  // Nur zum Nachschlagen eines Tasks per uuid, nicht als eigene Kopie
   const data = useLoaderData<TLayoutLoaderData>();
+  const revalidator = useRevalidator();
+  const navigate = useNavigate();
 
-  const [tasks, setTasks] = useState<TTask[]>(data.tasks);
-  const [projects, setProjects] = useState<TProject[]>(data.projects);
-
-  function handleReorder() {
-    setTasks((prevTasks) => {
-      const newTasks =  prevTasks.map((task, index) => {
-        return {...task, posindex: index};
-      })
-      savePositions(newTasks);
-      return newTasks;
-    })
+  function findTask(taskId: string): TTask | undefined {
+    return data.tasks.find((task) => task.uuid === taskId);
   }
 
-
-   async function saveNewProject(newProject: TProject) {
-    
-    setProjects((prevProjects) => {
-      const allProjects = [newProject, ...prevProjects];
-      // Hier sollte die Logik zum Speichern des Projekts in der Datenbank oder im Backend hinzugefügt werden
-      return allProjects;
-    });
-    const saved = await saveProject(newProject);
-    if(!saved) {
-      setProjects((prevProjects) => prevProjects.filter((project) => project.uuid !== newProject.uuid));
-    }
+  async function saveNewProject(newProject: TProject) {
+    await saveProject(newProject);
+    await revalidator.revalidate();
   }
 
-  function getTasksFromProject(projectId: string) {
-    return tasks.filter((task) => task.project === projectId);
-  };
-
-  function fillProjects() {
-    console.log(projects);
-    return projects.map((project) => {
-      return { uuid: project.uuid, text: project.title };
-    });
-  };
-
-
-
-  function addTask(newTask: TTask) {
-    setTasks((prevTaskItems) => {
-      const allTasks = [newTask, ...prevTaskItems];
-      saveTask(newTask);
-      return [...allTasks];
-    });
+  async function addTask(newTask: TTask) {
+    await saveTask(newTask);
+    await revalidator.revalidate();
   }
 
-   async function deleteProjects(projectId: string) {
-    setProjects((prevProjects) => {
-      const allProjects = prevProjects.filter((project) => project.uuid !== projectId);
-      return allProjects;
-    });
-
-    setTasks((prevTaskItems) => {
-      const allTasks = prevTaskItems.filter((task) => task.project !== projectId);
-      return allTasks;
-    });
-
-    try {
-      await deleteProjectinSupabase(projectId);
-    } catch(error) {
-      // Das passt hier nicht, bitte korrigieren
-      setProjects(projects);
-      setTasks(tasks);
-      throw error;
-    }
+  async function deleteProjects(projectId: string) {
+    await deleteProjectinSupabase(projectId);
+    // Erst wegnavigieren, dann neu laden: sonst laedt der Loader der
+    // Projektseite das gerade geloeschte Projekt nach.
+    await navigate('/');
+    await revalidator.revalidate();
   }
-
 
   async function deleteTask(taskId: string) {
     await deleteTaskinSupabase(taskId);
-    setTasks((prevTaskItems) => {
-      const allTasks = prevTaskItems.filter((task) => task.uuid !== taskId);
-      return allTasks;
-    });
+    await revalidator.revalidate();
   }
 
-  function updateTask(taskId: string) {
-    let allTasks: TTask[] = [];
-      setTasks((prevTaskItems) => {
-        allTasks = prevTaskItems.map((task) => {
-          return task.uuid === taskId ? {...task, updating: true} : task;
-        });
-
-        const updatedTask = allTasks.find((task) => task.uuid === taskId);
-        if(updatedTask) {
-           update(updatedTask);
-        }
-        return allTasks;
-      });
+  async function updateTaskDetails(updatedTask: TTask) {
+    await update(updatedTask);
+    await revalidator.revalidate();
   }
 
-   async function updateTaskDetails(updatedTask: TTask) {
-     await update(updatedTask);
-     setTasks((prevTaskItems) => {
-       const allTasks = prevTaskItems.map((task) => {
-         return task.uuid === updatedTask.uuid ? updatedTask : task;
-       });
-
-       return allTasks;
-     });
-   }
-
-  function updateTaskText(taskId: string, newText: string) {
-    setTimeout(() => {
-      setTasks((prevTaskItems) => {
-        const allTasks = prevTaskItems.map((item) => {
-          return item.uuid === taskId ? {...item, description: newText, updating: false} : item;
-        });
-        update(allTasks.find((task) => task.uuid === taskId)!);
-        return allTasks;
-      });
-    }, 250);
+  async function updateTaskText(taskId: string, newText: string) {
+    const task = findTask(taskId);
+    if(!task) return;
+    await update({...task, description: newText});
+    await revalidator.revalidate();
   }
 
-  function completeTask(taskId: string) {
-      setTasks((prevTaskItems) => {
-        const allTasks =  prevTaskItems.map((task) => {
-          return task.uuid === taskId ? {...task, completed: !task.completed} : task;
-        });
-        update(allTasks.find((task) => task.uuid === taskId)!);
-        return allTasks;
-      });
+  async function completeTask(taskId: string) {
+    const task = findTask(taskId);
+    if(!task) return;
+    await update({...task, completed: !task.completed});
+    await revalidator.revalidate();
   }
 
-  function cancel(id: string) {
-    setTimeout(() => {
-
-      setTasks((prevTasks) => {
-        const allTasks =  prevTasks.map((task) => {
-          return task.uuid === id ? {...task, updating: false} : task;
-        });
-        return allTasks;
-      })
-    }, 250);
-  }
-
-  // Sortiert bewusst NICHT um: die Reihenfolge gehoert dem Nutzer, seit die
-  // Liste per Drag&Drop geordnet werden kann. Sonst wuerde jeder Prioritaets-
-  // Klick die manuelle Ordnung wieder verwerfen.
-  function addPriority(e: React.MouseEvent, taskId: string, priority: TPriority) {
+  async function addPriority(e: React.MouseEvent, taskId: string, priority: TPriority) {
     e.stopPropagation();
-    setTasks((prevTasks) => {
-      const uTasks = prevTasks.map((task) => {
-        return task.uuid === taskId ? {...task, priority: priority} : task;
-      });
-      update(uTasks.find((task) => { return taskId === task.uuid})!)
-      return uTasks;
-    });
+    const task = findTask(taskId);
+    if(!task) return;
+    await update({...task, priority: priority});
+    await revalidator.revalidate();
   }
-
-  function sortTasks(criteria: TSortBy) {
-    if(criteria === "date") {
-      setTasks((prevTasks) => {
-        const sortedTasks = sortByDate(prevTasks);
-        return sortedTasks;
-      })
-    }
-  }
-
-  function haveTasks(): boolean {
-    return tasks.length > 0;
-  }
-
-  function toggleNewProject() {
-    setTasks((prevTasks) => {
-      const allTasks = prevTasks.map((task, index) => {
-        if(index === 0) {
-          return {...task, newproject: !task.project};
-        }
-        return task;
-      });
-      return allTasks;
-    });
-  }
-
 
   return (
     <ProjectsTasksContext.Provider value={{
-      tasks: tasks,
-      toggleNewProject: toggleNewProject,
       saveNewProject: saveNewProject,
-      fillProjects: fillProjects,
-      getTasksFromProject: getTasksFromProject,
-      setTasks: setTasks,
       addTask: addTask,
       updateTaskDetails: updateTaskDetails,
-      updateTask: updateTask,
-      handleReorder: handleReorder,
       deleteTask: deleteTask,
       deleteProjects: deleteProjects,
       updateTaskText: updateTaskText,
       completeTask: completeTask,
-      cancel: cancel,
       addPriority: addPriority,
-      sortTasks: sortTasks,
-      haveTasks: haveTasks,
     }}>
       {children}
     </ProjectsTasksContext.Provider>
