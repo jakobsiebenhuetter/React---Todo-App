@@ -1,32 +1,18 @@
 import './Header.css';
 import {NavLink} from "react-router";
 
-import {useEffect, useState} from 'react';
 import {useNavigate, useRouteLoaderData} from 'react-router';
 
 import type {TLayoutLoaderData} from '../types';
 import DropDown from './DropDown.tsx';
 import {DropDownItem} from './DropDown.tsx';
 import Button from './Button.tsx';
-import {getUserEmail, signOut, jwtLogout} from '../util/auth';
+import {jwtLogout} from '../util/auth';
 
 export default function Header({...props}) {
     const data = useRouteLoaderData("root") as TLayoutLoaderData;
     const navigate = useNavigate();
-    const [email, setEmail] = useState<string>();
-
-    useEffect(() => {
-        const returnEmail = async () => {
-            const theEmail =  await getUserEmail();
-            setEmail(theEmail);
-        }
-
-        returnEmail();
-
-    }, []);
-
     async function logout() {
-        // await signOut();
         await jwtLogout();
         navigate('/login');
     }
@@ -96,7 +82,6 @@ export default function Header({...props}) {
                 </DropDown>  
             </li>
             <li className="flex items-center gap-3">
-                {email && <span className="hidden text-sm text-slate-700 sm:inline">{email}</span>}
                 <Button variant="secondary" onClick={logout} className="inline-flex items-center justify-center h-8 p-2 rounded-md"><span>Abmelden</span></Button>
             </li>
         </ul>

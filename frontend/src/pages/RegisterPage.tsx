@@ -1,6 +1,6 @@
 import { redirect, ActionFunctionArgs } from "react-router";
 import AuthForm, { TAuthActionData } from "@/components/AuthForm";
-import { signUp , jwtSignUp} from "@/util/auth";
+import { jwtSignUp } from "@/util/auth";
 
 export default function RegisterPage() {
   return (
@@ -19,16 +19,6 @@ export async function action({ request, params }: ActionFunctionArgs): Promise<T
   const formData = await request.formData();
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
-
-  // try {
-  //   const { needsConfirmation } = await signUp(email, password);
-  //   if (needsConfirmation) {
-  //     return { info: "Fast geschafft: Bitte bestätige deine E-Mail-Adresse über den Link in der Mail." };
-  //   }
-  // } catch (error) {
-  //   return { error: error instanceof Error ? error.message : "Registrierung fehlgeschlagen." };
-  // }
-  // return redirect("/");
 
   try {
     const data = await jwtSignUp(email, password);

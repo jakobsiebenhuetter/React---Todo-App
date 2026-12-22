@@ -1,4 +1,3 @@
-import { supabase } from '../lib/supabaseClient';
 import { redirect } from "react-router";
 import { TProject, TTask } from "../types";
 
@@ -84,7 +83,7 @@ export async function getAllTasksAndProjects() {
 }
 
 // für sqlite einbauen
-export async function deleteTaskinSupabase(uuid: string) {
+export async function deleteTaskById(uuid: string) {
     const response = await fetch('/api/delete/Task', {
         method: 'POST',
         headers: {
@@ -100,7 +99,7 @@ export async function deleteTaskinSupabase(uuid: string) {
 // const SIMULATE_DELETE_ERROR = true;
 // für sqlite einbauen
 
-export async function deleteProjectinSupabase(uuid: string): Promise<void> {
+export async function deleteProjectById(uuid: string): Promise<void> {
 
     // await new Promise((resolve) => setTimeout(resolve, 1000)); // Simulate delay for deletion2
     // if (SIMULATE_DELETE_ERROR) {
@@ -149,7 +148,7 @@ export function fillTasks(arr): TTask[] {
             uuid: item.uuid,
             title: item.title,
             description: item.description,
-            // Boolean(): Supabase liefert true/false, SQLite 1/0
+            // Boolean(): SQLite liefert 1/0
             completed: Boolean(item.completed),
             createdat: new Date(item.created_at),
             dueDate: item.due_date ? new Date(item.due_date) : undefined,
@@ -157,20 +156,12 @@ export function fillTasks(arr): TTask[] {
             priority: item.priority,
             link: item.link,
             posindex: item.posindex,
-            // Spalte heisst in Supabase project_id, in SQLite project_uuid
-            project: item.project_id ?? item.project_uuid,
+            project: item.project_uuid,
         }
         return task;
     })
 };
 
-export async function savePositions(tasks: TTask[]) {
-
-    for (const task of tasks) {
-        const { data, error } = await supabase.from('Tasks').update({ posindex: task.posindex }).eq('uuid', task.uuid);
-        console.log(data, error);
-    }
-}
 
 
 

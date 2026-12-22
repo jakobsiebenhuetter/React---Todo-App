@@ -8,18 +8,6 @@ import { isAuth } from "./util/auth";
 
 export default function Layout() {
   const navigation = useNavigation();
-  // const navigate = useNavigate();
-
-  // Abgelaufene Session oder Logout in einem anderen Tab -> zurueck zum Login
-  // useEffect(() => {
-  //   const { data } = supabase.auth.onAuthStateChange((event) => {
-  //     if (event === "SIGNED_OUT") {
-  //       navigate("/login");
-  //     }
-  //   });
-  //   return () => data.subscription.unsubscribe();
-  // }, [navigate]);
-
   return (
     <ProjectsTasksProvider>
       <>
@@ -37,8 +25,6 @@ export default function Layout() {
 
 // eslint-disable-next-line react-refresh/only-export-components
 export async function loader(): Promise<TLayoutLoaderData> {
-  // await requireAuth();
-
   await isAuth();
   const {tasks, projects} = await getAllTasksAndProjects();
   

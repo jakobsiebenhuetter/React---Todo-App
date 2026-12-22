@@ -15,7 +15,7 @@ export default function ProjectDetailPage() {
 
 
 // Laeuft bei jedem Aufruf einer Projektseite, auch beim Wechsel zwischen
-// Projekten ueber das Dropdown. Die Daten kommen also immer frisch aus Supabase.
+// Projekten ueber das Dropdown. Die Daten kommen also immer frisch vom Server.
 // eslint-disable-next-line react-refresh/only-export-components
 export async function loader({params}): Promise<TProject | null> {
     // Loader laufen parallel zum Layout-Loader, daher hier eigener Guard

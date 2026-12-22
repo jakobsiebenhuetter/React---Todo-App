@@ -1,7 +1,7 @@
 import { TTask, TPriority, TProject, TLayoutLoaderData } from "@/types";
 import {createContext} from "react";
 import {useLoaderData, useNavigate, useRevalidator} from "react-router";
-import {saveTask, deleteTaskinSupabase, deleteProjectinSupabase, update, saveProject} from '@/util/utils';
+import {saveTask, deleteTaskById, deleteProjectById, update, saveProject} from '@/util/utils';
 
 // Der Context haelt keine Serverdaten mehr. tasks und projects kommen aus dem
 // Layout-Loader (useRouteLoaderData("root")). Hier liegen nur die Mutationen:
@@ -49,7 +49,7 @@ function ProjectsTasksProvider({ children }: { children: React.ReactNode }) {
   }
 
   async function deleteProjects(projectId: string) {
-    await deleteProjectinSupabase(projectId);
+    await deleteProjectById(projectId);
     // Erst wegnavigieren, dann neu laden: sonst laedt der Loader der
     // Projektseite das gerade geloeschte Projekt nach.
     await navigate('/');
@@ -57,7 +57,7 @@ function ProjectsTasksProvider({ children }: { children: React.ReactNode }) {
   }
 
   async function deleteTask(taskId: string) {
-    await deleteTaskinSupabase(taskId);
+    await deleteTaskById(taskId);
     await revalidator.revalidate();
   }
 

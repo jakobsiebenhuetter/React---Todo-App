@@ -24,7 +24,7 @@ export type TProject = {
     userUuid: string | null;
 };
 
-// Platzhalter, bis die Todos echten (Supabase-)Usern zugeordnet werden
+// Platzhalter, bis die Todos echten Usern zugeordnet werden
 const TEST_USER_UUID = "test-user";
 
 function daysFromNow(days: number): Date {
