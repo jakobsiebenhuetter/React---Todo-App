@@ -1,15 +1,10 @@
 import { redirect } from "react-router";
+import { apiPost } from "./api";
 import { TProject, TTask } from "../types";
 
 
 export async function getTasks(): Promise<TTask[]> {
-        const response = await fetch('/api/data', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ token: JSON.stringify(localStorage.getItem("token"))})
-        });
+        const response = await apiPost('/api/data');
         if (!response.ok) {
             console.error('Error fetching tasks:', response.status);
             return [];
@@ -26,13 +21,7 @@ export async function getTasks(): Promise<TTask[]> {
 
 export async function getProjects(): Promise<TProject[]> {
   
-        const response = await fetch('/api/data', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ token: localStorage.getItem("token")})
-        });
+        const response = await apiPost('/api/data');
         if (!response.ok) {
             console.error('Error fetching projects:', response.status);
             return [];
@@ -40,13 +29,7 @@ export async function getProjects(): Promise<TProject[]> {
         const data = await response.json();
 
         if (data && Array.isArray(data.projects)) {
-            // Rohdaten aus SQLite haben created_at, das Frontend erwartet createdat als Date
-            return data.projects.map((item) => ({
-                uuid: item.uuid,
-                title: item.title,
-                description: item.description,
-                createdat: new Date(item.created_at),
-            }));
+            return fillProjects(data.projects);
         }
         return [];
     
@@ -57,26 +40,14 @@ export async function getAllTasksAndProjects() {
         tasks: [],
         projects: []
     }
-    const response = await fetch('/api/data', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ token: localStorage.getItem("token")})
-        });
+    const response = await apiPost('/api/data');
         if (!response.ok) {
             console.error('Error fetching tasks:', response.status);
             throw redirect("/login");
         }
         const {tasks, projects} = await response.json();
         if(tasks && projects && Array.isArray(tasks) && Array.isArray(projects)) {
-
-            tasksAndProjects.projects = projects.map((item) => ({
-                uuid: item.uuid,
-                title: item.title,
-                description: item.description,
-                createdat: new Date(item.created_at),
-            }));
+            tasksAndProjects.projects = fillProjects(projects);
             tasksAndProjects.tasks = fillTasks(tasks);
         }
         return tasksAndProjects;
@@ -84,13 +55,7 @@ export async function getAllTasksAndProjects() {
 
 // für sqlite einbauen
 export async function deleteTaskById(uuid: string) {
-    const response = await fetch('/api/delete/Task', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ uuid: uuid, token: localStorage.getItem("token") })
-    });
+    const response = await apiPost('/api/delete/Task', { uuid });
     if (!response.ok) {
         console.error('Error deleting task:', response.status);
     }
@@ -105,13 +70,7 @@ export async function deleteProjectById(uuid: string): Promise<void> {
     // if (SIMULATE_DELETE_ERROR) {
     //     throw new Error('Simulated delete error');
     // }
-        const response = await fetch('/api/delete/Project', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ uuid: uuid, token: localStorage.getItem("token") })
-        });
+        const response = await apiPost('/api/delete/Project', { uuid });
         if (!response.ok) {
             console.error('Error deleting project:', response.status);
         }
@@ -121,21 +80,13 @@ export async function deleteProjectById(uuid: string): Promise<void> {
 
 export async function update(task: TTask) {
 
-        const response = await fetch('/api/update/Task', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-                uuid: task.uuid,
-                title: task.title,
-                description: task.description,
-                completed: +task.completed,
-                priority: task.priority,
-                dueDate: task.dueDate,
-                token: localStorage.getItem("token")
-            }
-            )
+        const response = await apiPost('/api/update/Task', {
+            uuid: task.uuid,
+            title: task.title,
+            description: task.description,
+            completed: +task.completed,
+            priority: task.priority,
+            dueDate: task.dueDate
         });
         if (!response.ok) {
             console.error('Error updating task:', response.status);
@@ -162,6 +113,19 @@ export function fillTasks(arr): TTask[] {
     })
 };
 
+// Rohdaten aus SQLite haben created_at, das Frontend erwartet createdat als Date
+export function fillProjects(arr): TProject[] {
+    return arr.map((item) => {
+        const project: TProject = {
+            uuid: item.uuid,
+            title: item.title,
+            description: item.description,
+            createdat: new Date(item.created_at),
+        }
+        return project;
+    })
+};
+
 
 
 
@@ -169,15 +133,8 @@ export function fillTasks(arr): TTask[] {
 
 // Speichert die Reihenfolge einer Liste: der Index im Array wird zum posindex
 export async function savePositions(tasks: TTask[]): Promise<boolean> {
-    const response = await fetch('/api/update/positions', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-            positions: tasks.map((task, index) => ({ uuid: task.uuid, posindex: index })),
-            token: localStorage.getItem("token")
-        })
+    const response = await apiPost('/api/update/positions', {
+        positions: tasks.map((task, index) => ({ uuid: task.uuid, posindex: index }))
     });
     if (!response.ok) {
         console.error('Error saving positions:', response.status);
@@ -186,21 +143,12 @@ export async function savePositions(tasks: TTask[]): Promise<boolean> {
 }
 
 export async function getProjectById(uuid: string): Promise<TProject | null> {
-        const response = await fetch('/api/get/project', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({ uuid: uuid, token: localStorage.getItem("token") })
-        });
+        const response = await apiPost('/api/get/project', { uuid });
         const result = await response.json();
         console.log(result);
         if (result.project) {
             const project: TProject = {
-                uuid: result.project.uuid,
-                title: result.project.title,
-                description: result.project.description,
-                createdat: new Date(result.project.created_at),
+                ...fillProjects([result.project])[0],
                 todos: fillTasks(result.project.todos ?? []),
             };
             return project;
@@ -211,17 +159,10 @@ export async function getProjectById(uuid: string): Promise<TProject | null> {
 
 export async function saveProject(project: TProject): Promise<boolean> {
    
-        const response = await fetch('/api/save/Project', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-                uuid: project.uuid,
-                title: project.title,
-                description: project.description,
-                token: localStorage.getItem("token")
-            })
+        const response = await apiPost('/api/save/Project', {
+            uuid: project.uuid,
+            title: project.title,
+            description: project.description
         });
         const result = await response.json();
         return result.success;
@@ -230,23 +171,16 @@ export async function saveProject(project: TProject): Promise<boolean> {
 
 export async function saveTask(task: TTask) {
    
-    const response = await fetch('/api/save/Task', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-            uuid: task.uuid,
-            title: task.title,
-            description: task.description,
-            completed: +task.completed,
-            priority: task.priority,
-            link: task.link,
-            posindex: task.posindex,
-            dueDate: task.dueDate,
-            project: task.project,
-            token: localStorage.getItem("token")
-        })
+    const response = await apiPost('/api/save/Task', {
+        uuid: task.uuid,
+        title: task.title,
+        description: task.description,
+        completed: +task.completed,
+        priority: task.priority,
+        link: task.link,
+        posindex: task.posindex,
+        dueDate: task.dueDate,
+        project: task.project
     });
     const result = await response.json();
     if (!result.success) {
@@ -257,13 +191,7 @@ export async function saveTask(task: TTask) {
 
 export async function getTaskById(uuid: string): Promise<TTask | null> {
   
-    const response = await fetch(`/api/get/task`, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({ uuid: uuid, token: localStorage.getItem("token") })
-    });
+    const response = await apiPost(`/api/get/task`, { uuid });
     const result = await response.json();
     if (result.task) {
         const filledTask = fillTasks([result.task]);
@@ -325,7 +253,7 @@ export function sortByDate(tasks: TTask[]): TTask[] {
     return [...transformDate(transFormedTasks, true), ...tasksWithoutDate];
 }
 
-function convertDateToSeconds(date: Date): number {
+export function convertDateToSeconds(date: Date): number {
     return date.getTime();
 }
 
@@ -397,3 +325,6 @@ export function fillTasksAfterLocalStorage(arr): TTask[] {
     return tasks;
 }
 
+export function getTokenFromLocalStorage(): string | null {
+    return localStorage.getItem('token');
+}
