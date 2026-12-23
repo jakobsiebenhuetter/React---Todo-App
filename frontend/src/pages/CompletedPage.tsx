@@ -16,6 +16,7 @@ export default function CompletedPage() {
   const { tasks } = useRouteLoaderData("root") as TLayoutLoaderData;
   const completedTasks = tasks.filter(task => task.completed);
 
+
   async function deleteAllCompletedTasks() {
     for(const task of completedTasks) {
       await datactx.deleteTask(task.uuid);
@@ -35,7 +36,7 @@ export default function CompletedPage() {
 
     <div className='hero w-full max-w-2xl mx-auto px-4 py-6 sm:px-6'>
 
-    <Title text="Erledigte Aufgaben"/>
+    <Title text={completedTasks.length > 0 ? `Erledigte Aufgaben (${completedTasks.length})` : "Die Liste ist leer"}/>
     <main className="hero w-full max-w-2xl mx-auto px-4 py-6 sm:px-6">
       <section>
 
