@@ -8,12 +8,14 @@ import type {TLayoutLoaderData} from './types';
 import {ProjectsTasksContext} from './store/projects-tasks-context';
 
 /**
- * //TODO - Authentifizierung stabil und sicher bauen, JOINS für userspezifisches bauen
- * und genenrell die Struktur umbauen, nur Todos und Projekte in einem Rutsch holen statt doppelt aufrufen
- * 
+ * //TODO - Projekt muss man bearbeiten können
+ * //TODO - Sidebar erstellen als Menu auf der rechten Seite mit einem Ein und ausklappbaren Bereich
+ * //FIXME - Frontend braucht etwas zu lange wenn ein Task neu hinzugefügt wird
+ * //TODO - Bearbeiten beim TaskDetail wird die Prioritätenliste nicht so upgedatet wie der Rest -> Speicher Button wird nicht getriggert
+ * //TODO - Authentifizierung secret noch als env konfigurieren, derzeit ist es auf github sichtbar
+ * //TODO - Demo zum ausprobieren einbauen
  * //TODO - Rotierende refresh Tokens verwendet, um die Authentifizierung aufrechtzuerhalten.
  * //TODO - Priorität bearbeiten und löschen in Taskdetail fehlt noch
- * //TODO - Man muss Projekte bearbeiten können
  * //TODO - Ein gscheites Icon erstellen
  * //TODO - Nicht alle Tasks im Frontend erst filtern, sondern direkt aus der Datenbank abfragen
  * //TODO - Cleanen, Korrekturen wie Priorität auch auf TaskDetailpage zeigen und bearbeiten können und diesen Patch dann frei geben
