@@ -7,9 +7,7 @@ const headingClass = "mt-4 mb-1 px-3 font-mono text-xs font-bold tracking-wide t
 // NavLink uebergibt isActive: der aktuelle Eintrag wird hervorgehoben
 function linkClass({ isActive }: { isActive: boolean }) {
     const base = "flex items-center justify-between gap-2 rounded-md px-3 py-2 text-sm";
-    return isActive
-        ? `${base} bg-amber-100 font-semibold text-slate-900`
-        : `${base} text-slate-700 hover:bg-slate-100`;
+    return isActive ? `${base} bg-amber-100 font-semibold text-slate-900` : `${base} text-slate-700 hover:bg-slate-100`;
 }
 
 export default function Sidebar() {
