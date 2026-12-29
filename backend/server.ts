@@ -11,10 +11,6 @@ const port = Number(process.env.PORT) || 3000;
 
 dbInit();
 
-// api calls
-
-//TODO - Hier weiter machen mit JWT
-
 function verifyToken(token: string) {
     
     if (!token) {
@@ -49,7 +45,7 @@ const db = getDb();
         if(await bcrypt.compare(password, user.password)) {
             console.log("Password match");
             const JWT_SECRET = process.env.JWT_SECRET || "default_secret";
-            const token = jwt.sign({ sub: user.uuid }, JWT_SECRET, { expiresIn: "1h" });
+            const token = jwt.sign({ sub: user.uuid }, JWT_SECRET, { expiresIn: "5h" });
             return {
                 authenticated: true,
                 token: token
@@ -67,7 +63,6 @@ async function signUp(email: string, password: string) {
     const db = getDb();
     let sql = "SELECT * FROM users WHERE email = ?";
     let user = db.prepare(sql).get(email);
-    console.log(user);
     if(!user) {
         const hashedPassword = await bcrypt.hash(password, 10);
         const uuid = randomUUID();
@@ -174,6 +169,15 @@ app.post("/api/delete/Project", (req, res) => {
 
     const db = getDb();
     const result = db.prepare("DELETE FROM projects WHERE uuid = ? AND user_uuid = ?").run(uuid, user.uuid);
+    if(result.changes === 0) {
+        return res.status(404).json({ error: "Project not found or not authorized" });
+    }
+    
+    // const tasks = db.prepare("DELETE FROM todos WHERE project_uuid = ? AND user_uuid = ?").run(uuid, user.uuid);
+    // if(tasks.changes > 0) {
+    //     //...
+    // }
+    
     res.json({ success: result.changes > 0 });
 });
 
